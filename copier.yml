@@ -1,0 +1,30 @@
+_min_copier_version: "9.0.0"
+_subdirectory: template
+
+project_name:
+  type: str
+  help: "Project name (used for repo, image, dirs). lowercase-hyphenated."
+  validator: "{% if not (project_name | regex_search('^[a-z][a-z0-9-]+$')) %}use lowercase letters, digits, hyphens; start with a letter{% endif %}"
+
+short_description:
+  type: str
+  help: "One-line description (used in README + pyproject)"
+
+uses_llm:
+  type: bool
+  help: "Will this app call an LLM via LiteLLM? (Adds the openai SDK + LITELLM env scaffolding.)"
+  default: false
+
+primary_db:
+  type: str
+  help: "Which database does this app use?"
+  choices:
+    - sqlite
+    - postgres
+    - none
+  default: sqlite
+
+github_user:
+  type: str
+  help: "GitHub username (for image tags + repo URL)"
+  default: "harish-b-0"

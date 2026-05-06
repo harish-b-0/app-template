@@ -1,0 +1,26 @@
+# CLAUDE.md — house rules for {{ project_name }}
+
+> Claude Code reads this file every session. Follow these rules without exception.
+
+## Discipline
+1. **TDD always**: write the failing test first, then the code. Never code without a test.
+2. **Strict typing**: every function gets type hints. mypy strict must pass.
+3. **Files ≤ 600 lines**: split larger files into cohesive subcomponents.
+4. **Coverage ≥ 80%** on touched code (enforced by pytest + CI).
+5. **Conventional commits**: `feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, `test:`.
+6. **No bare API keys**: every secret comes from env (which comes from SOPS).
+7. **/health endpoint stays alive**: never break it; Kuma watches.
+{%- if uses_llm %}
+8. **LLM calls go through LiteLLM only** — `openai.OpenAI(base_url=os.environ["LITELLM_BASE_URL"], api_key=os.environ["LITELLM_API_KEY"])`. Never import vendor SDKs directly.
+{%- endif %}
+
+## Layout
+- `src/{{ project_name | replace('-', '_') }}/` — the app
+- `tests/` — pytest tests, mirrors src layout
+- `docs/plan/` — the original plan (8 markdown files); historical reference
+- `docs/adr/` — ADRs for architectural decisions
+
+## Don'ts
+- Don't commit `.env` files. Use SOPS for `secrets/*.enc.yaml`.
+- Don't disable mypy/ruff to make a commit pass. Fix the cause.
+- Don't introduce new dependencies without an ADR.

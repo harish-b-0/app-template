@@ -1,0 +1,15 @@
+# {{ project_name }}
+
+{{ short_description }}
+
+## Run locally
+```bash
+uv pip install -e ".[dev]"
+uvicorn {{ project_name | replace('-', '_') }}.main:app --reload
+```
+
+## Deploy
+Pushed to `main` → Coolify auto-deploys to dev. Tag `v*.*.*` → Coolify deploys to prod.
+
+## Plan
+See `docs/plan/` for the planning history (8 markdown files).

@@ -1,0 +1,42 @@
+version: '3.8'
+services:
+  app:
+    image: ghcr.io/{{ github_user }}/{{ project_name }}:latest
+    restart: unless-stopped
+    environment:
+{%- if uses_llm %}
+      - LITELLM_BASE_URL=http://litellm:4000/v1
+      - LITELLM_API_KEY=${LITELLM_API_KEY}
+{%- endif %}
+{%- if primary_db == "postgres" %}
+      - DATABASE_URL=postgresql://app:${DB_PASSWORD}@db:5432/app
+{%- elif primary_db == "sqlite" %}
+      - DATABASE_URL=sqlite:////data/app.db
+    volumes:
+      - app-data:/data
+{%- endif %}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+{%- if primary_db == "postgres" %}
+
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=app
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
+      - POSTGRES_DB=app
+    volumes:
+      - db-data:/var/lib/postgresql/data
+
+volumes:
+  db-data:
+{%- elif primary_db == "sqlite" %}
+
+volumes:
+  app-data:
+{%- endif %}
